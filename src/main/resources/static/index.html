@@ -14,5 +14,27 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      (function () {
+        var linkClass = "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition text-slate-400 hover:bg-slate-800 hover:text-white";
+        function addLinks(nav) {
+          if (nav.querySelector("[data-extra-links]")) return;
+          var wrapper = document.createElement("div");
+          wrapper.setAttribute("data-extra-links", "");
+          wrapper.className = "space-y-1";
+          wrapper.style.marginTop = "1.5rem";
+          wrapper.innerHTML =
+            '<p class="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Tools</p>' +
+            '<a class="' + linkClass + '" href="/swagger-ui.html" target="_blank" rel="noopener">Swagger UI</a>' +
+            '<a class="' + linkClass + '" href="/logout">Log out</a>';
+          nav.appendChild(wrapper);
+        }
+        var observer = new MutationObserver(function () {
+          var nav = document.querySelector('nav[aria-label="Main navigation"]');
+          if (nav) addLinks(nav);
+        });
+        observer.observe(document.getElementById("root"), { childList: true, subtree: true });
+      })();
+    </script>
   </body>
 </html>
