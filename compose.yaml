@@ -1,7 +1,8 @@
+name: mysql-phpmyadmin
+
 services:
   mysql:
     image: mysql:8.4
-    container_name: ticket_system
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: "root"
@@ -9,9 +10,11 @@ services:
       MYSQL_USER: ticket_user
       MYSQL_PASSWORD: "0000"
     ports:
-      - "3307:3306"
+      - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+      - ./scripts/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./scripts/02_seed_data.sql:/docker-entrypoint-initdb.d/02_seed_data.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -proot"]
       interval: 10s
@@ -20,13 +23,12 @@ services:
 
   phpmyadmin:
     image: phpmyadmin:5.2.3-apache
-    container_name: ticket_system_phpmyadmin
     restart: unless-stopped
     environment:
       PMA_HOST: mysql
       PMA_PORT: 3306
     ports:
-      - "8081:80"
+      - "8090:80"
     depends_on:
       mysql:
         condition: service_healthy
